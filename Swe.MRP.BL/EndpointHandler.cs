@@ -32,7 +32,7 @@ public class EndpointHandler
         return endpoint?.Behaviour(urlParams, bodyParams);
     }
 
-    // this function deserves a summary xD
+    // this function deserves a summary
     ///<summary> Matches an endpoint like /api/media/1 to /api/media/{mediaId} </summary>
     public string? Match(string requestRaw, out Dictionary<string, string> variables)
     {

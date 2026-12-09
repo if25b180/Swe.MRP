@@ -2,6 +2,7 @@
   <Project Path="Swe.MRP.App/Swe.MRP.App.csproj"/>
   <Project Path="Swe.MRP.BL/Swe.MRP.BL.csproj"/>
   <Project Path="Swe.MRP.DL/Swe.MRP.DL.csproj"/>
+  <Project Path="Swe.MRP.Tests/Swe.MRP.Tests.csproj"/>
   <Folder Name="/Solution Items/">
     <File Path=".env"/>
     <File Path=".gitignore"/>
