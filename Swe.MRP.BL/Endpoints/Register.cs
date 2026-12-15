@@ -15,8 +15,8 @@ public class Register(IServiceProvider services) : IApiEndpoint
 
     public string Behaviour(JsonElement urlParams, JsonElement post)
     {
-        string? username = post.GetProperty("username").GetString()!;
-        string? password = post.GetProperty("password").GetString()!;
+        string? username = post.GetProperty("username").GetString();
+        string? password = post.GetProperty("password").GetString();
         
         if (username == null || password == null)
             return "WARN: RegisterEndpoint->Behaviour() called but no username/password passed.";

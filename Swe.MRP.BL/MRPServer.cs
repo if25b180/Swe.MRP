@@ -113,7 +113,7 @@ public class MRPServer(string httpUrl, ServiceProvider serviceProvider)
         return responseString;
     }
 
-    private async Task HandleResponse(HttpListenerContext context)
+    private void HandleResponse(HttpListenerContext context)
     {
         HttpListenerResponse response = context.Response;
         HttpListenerRequest request = context.Request;
@@ -132,7 +132,7 @@ public class MRPServer(string httpUrl, ServiceProvider serviceProvider)
         response.ContentLength64 = responseBuffer.Length;
         response.ContentType = "text/json";
 
-        await response.OutputStream.WriteAsync(responseBuffer.AsMemory(0, responseBuffer.Length));
+        response.OutputStream.Write(responseBuffer, 0, responseBuffer.Length);
         response.Close();
     }
 }
