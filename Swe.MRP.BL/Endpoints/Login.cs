@@ -14,12 +14,17 @@ public class Login(IServiceProvider services) : IApiEndpoint
 
     public string EndpointMethod => "POST";
 
-    public string Behaviour(JsonElement get, JsonElement post)
+    public Response Behaviour(JsonElement get, JsonElement post)
     {
-        string response = "LoginEndpoint.Behaviour() wurde aufgerufen.\n";
+        if (post.ValueKind != JsonValueKind.Object
+            || !post.TryGetProperty("username", out JsonElement usernameElement)
+            || !post.TryGetProperty("password", out JsonElement passwordElement))
+        {
+            return new Response(400, "Benutzername und Passwort müssen angegeben werden");
+        }
 
-        string username = post.GetProperty("username").ToString();
-        string password = post.GetProperty("password").ToString();
+        string username = usernameElement.ToString();
+        string password = passwordElement.ToString();
 
         User user = new()
         {
@@ -29,11 +34,8 @@ public class Login(IServiceProvider services) : IApiEndpoint
 
         IUserRepository userRepo = services.GetRequiredService<IUserRepository>();
         string? token = userRepo.Login(user);
-        if (token != null)
-            response += $"Dein Token: {token}";
-        else
-            response += "Falscher/s Benutzernahme oder Passwort";
-
-        return response;
+        return token != null
+            ? new Response(200, $"Dein Token: {token}")
+            : new Response(401, "Falscher/s Benutzernahme oder Passwort");
     }
 }

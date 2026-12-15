@@ -19,17 +19,17 @@ public class EndpointHandler
         }
     }
 
-    public string? Call(string endpointPath, JsonElement urlParams, JsonElement bodyParams)
+    public Response Call(string endpointPath, JsonElement urlParams, JsonElement bodyParams)
     {
         Console.WriteLine(endpointPath);
 
         if (!endpointPath.Contains("api/"))
-            return ""; // No particular api endpoint was called
+            return new Response(404); // No particular api endpoint was called
 
         if (!_endpoints.TryGetValue(endpointPath, out IApiEndpoint? endpoint))
-            return $"Endpoint {endpointPath} existiert nicht";
+            return new Response(404, $"Endpoint {endpointPath} existiert nicht");
 
-        return endpoint?.Behaviour(urlParams, bodyParams);
+        return endpoint?.Behaviour(urlParams, bodyParams) ?? new Response(500);
     }
 
     // this function deserves a summary

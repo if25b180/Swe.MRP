@@ -82,7 +82,7 @@ public class MRPServer(string httpUrl, ServiceProvider serviceProvider)
         }
     }
 
-    private string DebugResponse(string? apiRequest, JsonElement url, JsonElement body, string endpointPath)
+    private string DebugResponse(JsonElement url, JsonElement body, string? endpointResponse)
     {
         string responseString = $@"
             <style>
@@ -96,43 +96,40 @@ public class MRPServer(string httpUrl, ServiceProvider serviceProvider)
 
             <p>Url Params: </p>
             <pre>{url}</pre>
-        ";
 
-        if (apiRequest != null)
-        {
-            responseString += $@"
-                <p>Response: </p>
-                <pre>{_endpointHandler.Call(apiRequest, url, body)}</pre>
-            ";
-        }
-        else
-        {
-            responseString += $"Endpoint `{endpointPath}` -> `{apiRequest}` nicht gefunden";
-        }
+            <p>Response: </p>
+            <pre>{endpointResponse}</pre>
+        ";
 
         return responseString;
     }
 
     private void HandleResponse(HttpListenerContext context)
     {
-        HttpListenerResponse response = context.Response;
-        HttpListenerRequest request = context.Request;
+        HttpListenerResponse httpResponse = context.Response;
+        HttpListenerRequest httpRequest = context.Request;
 
-        string endpointPath = $"{request.HttpMethod} {request.Url!.LocalPath}";
+        string endpointPath = $"{httpRequest.HttpMethod} {httpRequest.Url!.LocalPath}";
         string? apiRequest = _endpointHandler.Match(endpointPath, out Dictionary<string, string> endpointVariables);
-        JsonElement url = ParametersUrl(request, endpointVariables);
-        JsonElement body = ParametersBody(request);
+        Response response = new(404);
 
-        string responseString = "";
+        if (apiRequest != null)
+        {
+            JsonElement url = ParametersUrl(httpRequest, endpointVariables);
+            JsonElement body = ParametersBody(httpRequest);
+            response = _endpointHandler.Call(apiRequest, url, body) ?? new Response(404);
 
-        if (EnvReader.GetBool("DEBUG_RESPONSE"))
-            Console.WriteLine(DebugResponse(apiRequest, url, body, endpointPath));
+            if (EnvReader.GetBool("DEBUG_RESPONSE"))
+                Console.WriteLine(DebugResponse(url, body, response.Content));
+        }
+        
 
-        byte[] responseBuffer = Encoding.UTF8.GetBytes(responseString);
-        response.ContentLength64 = responseBuffer.Length;
-        response.ContentType = "text/json";
+        byte[] responseBuffer = Encoding.UTF8.GetBytes(response.Content);
+        httpResponse.ContentLength64 = responseBuffer.Length;
+        httpResponse.ContentType = "text/json";
+        httpResponse.StatusCode = response.StatusCode;
 
-        response.OutputStream.Write(responseBuffer, 0, responseBuffer.Length);
-        response.Close();
+        httpResponse.OutputStream.Write(responseBuffer, 0, responseBuffer.Length);
+        httpResponse.Close();
     }
 }

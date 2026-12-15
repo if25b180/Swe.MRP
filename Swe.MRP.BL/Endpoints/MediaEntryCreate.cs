@@ -15,7 +15,7 @@ public class MediaEntryCreate(IServiceProvider services) : IApiEndpoint
 
     public string EndpointMethod => "POST";
 
-    public string Behaviour(JsonElement urlParams, JsonElement post)
+    public Response Behaviour(JsonElement urlParams, JsonElement post)
     {
         string title = post.GetProperty("title").ToString();
         string description = post.GetProperty("description").ToString();
@@ -47,8 +47,8 @@ public class MediaEntryCreate(IServiceProvider services) : IApiEndpoint
         IMediaEntryRepository mediaRepo = services.GetRequiredService<IMediaEntryRepository>();
         int mediaId = mediaRepo.Create(mediaEntry);
 
-        return mediaId != -1 ?
-            $"MediaEntry erstellt. Mit der Id = {mediaId}"
-            : "MediaEntry konnte nicht erstellt werden. Siehe Konsole für mehr.";
+        return mediaId != -1
+            ? new Response(201, $"MediaEntry erstellt. Mit der Id = {mediaId}")
+            : new Response(500, "MediaEntry konnte nicht erstellt werden. Siehe Konsole für mehr.");
     }
 }

@@ -14,16 +14,18 @@ public class MediaEntryGetById(IServiceProvider services) : IApiEndpoint
 
     public string EndpointMethod => "GET";
 
-    public string Behaviour(JsonElement urlParams, JsonElement bodyParams)
+    public Response Behaviour(JsonElement urlParams, JsonElement bodyParams)
     {
         if (!urlParams.TryGetProperty("mediaId", out JsonElement idElement)
             || !int.TryParse(idElement.GetString(), out int mediaId))
         {
-            return "Ungültige mediaId";
+            return new Response(400, "Ungültige mediaId");
         }
 
         Console.WriteLine(mediaId);
         MediaEntry? entry = services.GetRequiredService<IMediaEntryRepository>().GetById(mediaId);
-        return entry?.GetString() ?? $"Kein Eintrag mit id {mediaId} gefunden";
+        return entry != null
+            ? new Response(200, entry.GetString())
+            : new Response(404, $"Kein Eintrag mit id {mediaId} gefunden");
     }
 }

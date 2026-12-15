@@ -8,5 +8,5 @@ public interface IApiEndpoint
     int Version { get; }
     string EndpointName { get; }
     string EndpointMethod { get; }
-    string Behaviour(JsonElement urlParams, JsonElement bodyParams);
+    Response Behaviour(JsonElement urlParams, JsonElement bodyParams);
 }

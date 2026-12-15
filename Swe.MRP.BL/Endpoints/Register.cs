@@ -13,13 +13,19 @@ public class Register(IServiceProvider services) : IApiEndpoint
 
     public string EndpointMethod => "POST";
 
-    public string Behaviour(JsonElement urlParams, JsonElement post)
+    public Response Behaviour(JsonElement urlParams, JsonElement post)
     {
-        string? username = post.GetProperty("username").GetString();
-        string? password = post.GetProperty("password").GetString();
-        
-        if (username == null || password == null)
-            return "WARN: RegisterEndpoint->Behaviour() called but no username/password passed.";
+        string? username = null, password = null;
+        if (post.ValueKind == JsonValueKind.Object)
+        {
+            if (post.TryGetProperty("username", out JsonElement usernameElement))
+                username = usernameElement.GetString();
+            if (post.TryGetProperty("password", out JsonElement passwordElement))
+                password = passwordElement.GetString();
+        }
+
+        if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
+            return new Response(400, "Benutzername und Passwort müssen angegeben werden");
 
         User user = new()
         {
@@ -30,6 +36,6 @@ public class Register(IServiceProvider services) : IApiEndpoint
         IUserRepository userRepo = services.GetRequiredService<IUserRepository>();
         userRepo.Register(user);
 
-        return "RegisterEndpoint.Behaviour() wurde aufgerufen.";
+        return new Response(201, "Benutzer registriert");
     }
 }
