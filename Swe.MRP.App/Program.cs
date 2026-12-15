@@ -46,8 +46,8 @@ internal static class Program
         services.AddSingleton<IApiEndpoint, MediaEntryGetById>();
         services.AddSingleton<IApiEndpoint, MediaEntryUpdate>();
 
-        services.AddSingleton<IUserRepository, AdoNetUserRepository>();
-        services.AddSingleton<IMediaEntryRepository, AdoNetMediaEntryRepository>();
+        services.AddSingleton<IUserRepository, NpgsqlUserRepository>();
+        services.AddSingleton<IMediaEntryRepository, NpgsqlMediaEntryRepository>();
 
         ServiceProvider provider = services.BuildServiceProvider();
         return provider;

@@ -9,7 +9,7 @@ using Swe.MRP.BL.Model;
 
 namespace Swe.MRP.DL.Repository;
 
-public class AdoNetUserRepository(Database database) : IUserRepository
+public class NpgsqlUserRepository(Database database) : IUserRepository
 {
     private static string AuthToken(User user)
     {

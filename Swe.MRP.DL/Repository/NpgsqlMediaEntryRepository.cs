@@ -4,7 +4,7 @@ using Swe.MRP.BL.Model;
 
 namespace Swe.MRP.DL.Repository;
 
-public class AdoNetMediaEntryRepository(Database database) : IMediaEntryRepository
+public class NpgsqlMediaEntryRepository(Database database) : IMediaEntryRepository
 {
     private static void LinkGenres(IEnumerable<string> genres, int mediaId, NpgsqlConnection connection, NpgsqlTransaction transaction)
     {
