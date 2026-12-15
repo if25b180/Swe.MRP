@@ -10,16 +10,11 @@ namespace Swe.MRP.App;
 
 internal static class Program
 {
-    static string Env(string str)
-    {
-        return Environment.GetEnvironmentVariable(str) ?? "";
-    }
-    
     // Returns success = true / false
     static bool ReadEnvironment()
     {
         _ = DotNetEnv.Env.TraversePath().Load();
-        if (Env("NPGSQL_CONNECTION_STRING") == null)
+        if (EnvReader.GetString("NPGSQL_CONNECTION_STRING") == null)
         {
             Console.WriteLine("Konnte connectionString nicht auslesen! Stelle sicher, dass 'NPGSQL_CONNECTION_STRING' in der .env-File gesetzt ist!");
             return false;
@@ -41,7 +36,7 @@ internal static class Program
     {
         ServiceCollection services = new();
 
-        services.AddSingleton<Database>(_ => new(Env("NPGSQL_CONNECTION_STRING")));
+        services.AddSingleton<Database>(_ => new(EnvReader.GetString("NPGSQL_CONNECTION_STRING")));
         services.AddSingleton<EndpointHandler>();
 
         services.AddSingleton<IApiEndpoint, RegisterEndpoint>();

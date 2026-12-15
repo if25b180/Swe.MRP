@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Swe.MRP.BL;
 using Swe.MRP.BL.Abstractions.Api;
+using static Swe.MRP.BL.EnvReader;
 
 namespace Swe.MRP.BL;
 
@@ -81,16 +82,8 @@ public class MRPServer(string httpUrl, ServiceProvider serviceProvider)
         }
     }
 
-    private async Task HandleResponse(HttpListenerContext context)
+    private string DebugResponse(string? apiRequest, JsonElement url, JsonElement body, string endpointPath)
     {
-        HttpListenerResponse response = context.Response;
-        HttpListenerRequest request = context.Request;
-
-        string endpointPath = $"{request.HttpMethod} {request.Url!.LocalPath}";
-        string? apiRequest = _endpointHandler.Match(endpointPath, out Dictionary<string, string> endpointVariables);
-        JsonElement url = ParametersUrl(request, endpointVariables);
-        JsonElement body = ParametersBody(request);
-
         string responseString = $@"
             <style>
                 html {{
@@ -116,12 +109,28 @@ public class MRPServer(string httpUrl, ServiceProvider serviceProvider)
         {
             responseString += $"Endpoint `{endpointPath}` -> `{apiRequest}` nicht gefunden";
         }
-        
-        Console.WriteLine(responseString);
+
+        return responseString;
+    }
+
+    private async Task HandleResponse(HttpListenerContext context)
+    {
+        HttpListenerResponse response = context.Response;
+        HttpListenerRequest request = context.Request;
+
+        string endpointPath = $"{request.HttpMethod} {request.Url!.LocalPath}";
+        string? apiRequest = _endpointHandler.Match(endpointPath, out Dictionary<string, string> endpointVariables);
+        JsonElement url = ParametersUrl(request, endpointVariables);
+        JsonElement body = ParametersBody(request);
+
+        string responseString = "";
+
+        if (EnvReader.GetBool("DEBUG_RESPONSE"))
+            Console.WriteLine(DebugResponse(apiRequest, url, body, endpointPath));
 
         byte[] responseBuffer = Encoding.UTF8.GetBytes(responseString);
         response.ContentLength64 = responseBuffer.Length;
-        response.ContentType = "text/html";
+        response.ContentType = "text/json";
 
         await response.OutputStream.WriteAsync(responseBuffer.AsMemory(0, responseBuffer.Length));
         response.Close();

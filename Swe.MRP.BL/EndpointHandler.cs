@@ -6,7 +6,7 @@ namespace Swe.MRP.BL;
 
 public class EndpointHandler
 {
-    public Dictionary<string, IApiEndpoint> Endpoints { get; } = [];
+    private Dictionary<string, IApiEndpoint> _endpoints { get; } = [];
 
     public EndpointHandler(IServiceProvider provider)
     {   
@@ -15,7 +15,7 @@ public class EndpointHandler
             // We omit version for now, since the provided spec files do not expect it
             //Endpoints[$"/api/v{endpoint.Version}{endpoint.EndpointName}"] = endpoint;
 
-            Endpoints[$"{endpoint.EndpointMethod} /api{endpoint.EndpointName}"] = endpoint;
+            _endpoints[$"{endpoint.EndpointMethod} /api{endpoint.EndpointName}"] = endpoint;
         }
     }
 
@@ -26,7 +26,7 @@ public class EndpointHandler
         if (!endpointPath.Contains("api/"))
             return ""; // No particular api endpoint was called
 
-        if (!Endpoints.TryGetValue(endpointPath, out IApiEndpoint? endpoint))
+        if (!_endpoints.TryGetValue(endpointPath, out IApiEndpoint? endpoint))
             return $"Endpoint {endpointPath} existiert nicht";
 
         return endpoint?.Behaviour(urlParams, bodyParams);
@@ -39,7 +39,7 @@ public class EndpointHandler
         string? bestKey = null;
         Dictionary<string, string> bestVariables = [];
     
-        foreach (KeyValuePair<string, IApiEndpoint> endpoint in Endpoints)
+        foreach (KeyValuePair<string, IApiEndpoint> endpoint in _endpoints)
         {
             Dictionary<string, string> foundVariables = [];
             
