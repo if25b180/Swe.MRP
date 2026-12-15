@@ -6,7 +6,7 @@ using Swe.MRP.BL.Model;
 
 namespace Swe.MRP.BL.Endpoints;
 
-public class LoginEndpoint(IServiceProvider services) : IApiEndpoint
+public class Login(IServiceProvider services) : IApiEndpoint
 {
     public int Version => 1;
 

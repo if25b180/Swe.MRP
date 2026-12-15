@@ -39,8 +39,8 @@ internal static class Program
         services.AddSingleton<Database>(_ => new(EnvReader.GetString("NPGSQL_CONNECTION_STRING")));
         services.AddSingleton<EndpointHandler>();
 
-        services.AddSingleton<IApiEndpoint, RegisterEndpoint>();
-        services.AddSingleton<IApiEndpoint, LoginEndpoint>();
+        services.AddSingleton<IApiEndpoint, Register>();
+        services.AddSingleton<IApiEndpoint, Login>();
         services.AddSingleton<IApiEndpoint, MediaEntryCreate>();
         services.AddSingleton<IApiEndpoint, MediaEntryDelete>();
         services.AddSingleton<IApiEndpoint, MediaEntryGetById>();

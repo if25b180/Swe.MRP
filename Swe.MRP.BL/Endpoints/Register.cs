@@ -6,7 +6,7 @@ using Swe.MRP.BL.Model;
 
 namespace Swe.MRP.BL.Endpoints;
 
-public class RegisterEndpoint(IServiceProvider services) : IApiEndpoint
+public class Register(IServiceProvider services) : IApiEndpoint
 {
     public int Version => 1;
     public string EndpointName => "/users/register";
