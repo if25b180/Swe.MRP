@@ -18,14 +18,14 @@ public class MediaEntryDelete(IServiceProvider services) : IApiEndpoint
         if (!urlParams.TryGetProperty("mediaId", out JsonElement idElement)
             || !int.TryParse(idElement.GetString(), out int mediaId))
         {
-            return new Response(400, "Ungültige mediaId");
+            return new Response(400, new { error = "Ungültige mediaId" });
         }
 
         IMediaEntryRepository mediaRepo = services.GetRequiredService<IMediaEntryRepository>();
         if (mediaRepo.GetById(mediaId) == null)
-            return new Response(404, $"Kein Eintrag mit id {mediaId} gefunden");
+            return new Response(404, new { error = $"Kein Eintrag mit id {mediaId} gefunden" });
 
         mediaRepo.Delete(mediaId);
-        return new Response(200, $"Löschen von {mediaId} eingeleitet. Versuche doch als nächstes ein /api/media/{mediaId} !");
+        return new Response(200, new { message = $"Löschen von {mediaId} eingeleitet. Versuche doch als nächstes ein /api/media/{mediaId} !" });
     }
 }

@@ -19,11 +19,11 @@ public class MediaEntryUpdate(IServiceProvider services) : IApiEndpoint
         if (!urlParams.TryGetProperty("mediaId", out JsonElement idElement)
             || !int.TryParse(idElement.GetString(), out int mediaId))
         {
-            return new Response(400, "Ungültige mediaId");
+            return new Response(400, new { error = "Ungültige mediaId" });
         }
 
         MediaEntry? entry = services.GetRequiredService<IMediaEntryRepository>().GetById(mediaId);
-        if (entry == null) return new Response(404, $"Media Entry Id {mediaId} existiert nicht!");
+        if (entry == null) return new Response(404, new { error = $"Media Entry Id {mediaId} existiert nicht!" });
 
         // Maybe not all parameters have been set in the request
         if (bodyParams.TryGetProperty("title", out JsonElement element))
@@ -35,7 +35,7 @@ public class MediaEntryUpdate(IServiceProvider services) : IApiEndpoint
         if (bodyParams.TryGetProperty("mediaType", out element))
         {
             if (!Enum.TryParse<MediaEntryType>(element.GetString(), ignoreCase: true, out MediaEntryType parsedEnum))
-                return new Response(400, "Konnte mindestens einen Media Type nicht ermitteln. Breche ab.");
+                return new Response(400, new { error = "Konnte mindestens einen Media Type nicht ermitteln. Breche ab." });
 
             entry.MediaType = parsedEnum;
         }
@@ -58,6 +58,6 @@ public class MediaEntryUpdate(IServiceProvider services) : IApiEndpoint
             entry.AgeRestriction = element.GetInt32();
 
         services.GetRequiredService<IMediaEntryRepository>().Update(mediaId, entry);
-        return new Response(200, $"Update eingeleitet. Versuche doch als nächstes ein /api/media/{mediaId} !");
+        return new Response(200, new { message = $"Update eingeleitet. Versuche doch als nächstes ein /api/media/{mediaId} !" });
     }
 }

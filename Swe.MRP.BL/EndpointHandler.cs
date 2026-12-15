@@ -27,7 +27,7 @@ public class EndpointHandler
             return new Response(404); // No particular api endpoint was called
 
         if (!_endpoints.TryGetValue(endpointPath, out IApiEndpoint? endpoint))
-            return new Response(404, $"Endpoint {endpointPath} existiert nicht");
+            return new Response(404, new { error = $"Endpoint {endpointPath} existiert nicht" });
 
         return endpoint?.Behaviour(urlParams, bodyParams) ?? new Response(500);
     }

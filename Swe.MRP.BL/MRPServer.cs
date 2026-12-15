@@ -126,7 +126,7 @@ public class MRPServer(string httpUrl, ServiceProvider serviceProvider)
 
         byte[] responseBuffer = Encoding.UTF8.GetBytes(response.Content);
         httpResponse.ContentLength64 = responseBuffer.Length;
-        httpResponse.ContentType = "text/json";
+        httpResponse.ContentType = "application/json; charset=utf-8";
         httpResponse.StatusCode = response.StatusCode;
 
         httpResponse.OutputStream.Write(responseBuffer, 0, responseBuffer.Length);

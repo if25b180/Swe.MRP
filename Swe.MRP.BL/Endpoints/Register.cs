@@ -25,7 +25,7 @@ public class Register(IServiceProvider services) : IApiEndpoint
         }
 
         if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
-            return new Response(400, "Benutzername und Passwort müssen angegeben werden");
+            return new Response(400, new { error = "Benutzername und Passwort müssen angegeben werden" });
 
         User user = new()
         {
@@ -36,6 +36,6 @@ public class Register(IServiceProvider services) : IApiEndpoint
         IUserRepository userRepo = services.GetRequiredService<IUserRepository>();
         userRepo.Register(user);
 
-        return new Response(201, "Benutzer registriert");
+        return new Response(201, new { message = "Benutzer registriert" });
     }
 }

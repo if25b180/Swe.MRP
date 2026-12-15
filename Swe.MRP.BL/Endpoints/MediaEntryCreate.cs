@@ -48,7 +48,7 @@ public class MediaEntryCreate(IServiceProvider services) : IApiEndpoint
         int mediaId = mediaRepo.Create(mediaEntry);
 
         return mediaId != -1
-            ? new Response(201, $"MediaEntry erstellt. Mit der Id = {mediaId}")
-            : new Response(500, "MediaEntry konnte nicht erstellt werden. Siehe Konsole für mehr.");
+            ? new Response(201, new { id = mediaId, message = "MediaEntry erstellt" })
+            : new Response(500, new { error = "MediaEntry konnte nicht erstellt werden. Siehe Konsole für mehr." });
     }
 }
