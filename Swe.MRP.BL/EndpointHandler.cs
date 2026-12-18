@@ -19,7 +19,7 @@ public class EndpointHandler
         }
     }
 
-    public Response Call(string endpointPath, JsonElement urlParams, JsonElement bodyParams)
+    public Response Call(string endpointPath, JsonElement urlParams, JsonElement bodyParams, string? authHeader)
     {
         Console.WriteLine(endpointPath);
 
@@ -31,7 +31,6 @@ public class EndpointHandler
 
         RequestContext context = new(urlParams, bodyParams);
 
-        string? authHeader = bodyParams.Headers["Authorization"]; 
         string? token = null;
         if (authHeader?.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) == true)
             token = authHeader.Substring("Bearer ".Length).Trim();

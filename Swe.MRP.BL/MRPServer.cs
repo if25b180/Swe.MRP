@@ -109,7 +109,9 @@ public class MRPServer(string httpUrl, ServiceProvider serviceProvider)
         {
             JsonElement url = ParametersUrl(httpRequest, endpointVariables);
             JsonElement body = ParametersBody(httpRequest);
-            response = _endpointHandler.Call(apiRequest, url, body) ?? new Response(404);
+            string? authHeader = httpRequest.Headers["Authorization"];
+
+            response = _endpointHandler.Call(apiRequest, url, body, authHeader) ?? new Response(404);
 
             if (EnvReader.GetBool("DEBUG_RESPONSE"))
                 Console.WriteLine(DebugResponse(url, body, response.Content));
