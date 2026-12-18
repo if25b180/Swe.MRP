@@ -13,6 +13,7 @@ public class MediaEntryUpdate(IServiceProvider services) : IApiEndpoint
     public string EndpointName => "/media/{mediaId}";
 
     public string EndpointMethod => "PUT";
+    public bool RequiresAuth => true;
 
     public Response Behaviour(RequestContext context)
     {
@@ -54,7 +55,7 @@ public class MediaEntryUpdate(IServiceProvider services) : IApiEndpoint
             entry.Genres = genres;
         }
 
-        if (bodyParams.TryGetProperty("ageRestriction", out element))
+        if (context.BodyParams.TryGetProperty("ageRestriction", out element))
             entry.AgeRestriction = element.GetInt32();
 
         services.GetRequiredService<IMediaEntryRepository>().Update(mediaId, entry);
