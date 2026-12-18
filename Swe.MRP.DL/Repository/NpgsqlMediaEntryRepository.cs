@@ -37,18 +37,19 @@ public class NpgsqlMediaEntryRepository(Database database) : IMediaEntryReposito
         using NpgsqlTransaction transaction = connection.BeginTransaction();
         
         using NpgsqlCommand create = new(@"
-            INSERT INTO media_entries (media_type, title, description, release_year, age_restriction)
-            VALUES (@m::media_entry_type, @t, @d, @y, @a)
+            INSERT INTO media_entries
+                (media_type, title, description, release_year, age_restriction, fk_owner_id)
+            VALUES
+                (@m, @t, @d, @y, @a, @o)
             RETURNING media_entry_id;
         ", connection, transaction);
 
-        // MediaEntryType needs to be made lowercase to match the ENUM definition in the .sql migration
-        // see -> "2026_11_14_create_media_entries.sql"
-        create.Parameters.AddWithValue("m", media.MediaType.ToString().ToLowerInvariant());
+        create.Parameters.AddWithValue("m", media.MediaType);
         create.Parameters.AddWithValue("t", media.Title ?? "");
         create.Parameters.AddWithValue("d", media.Description ?? "");
         create.Parameters.AddWithValue("y", media.ReleaseYear);
         create.Parameters.AddWithValue("a", media.AgeRestriction);
+        create.Parameters.AddWithValue("o", media.OwnerId);
         
         try
         {
@@ -157,10 +158,7 @@ public class NpgsqlMediaEntryRepository(Database database) : IMediaEntryReposito
         ", connection);
 
         update.Parameters.AddWithValue("id", toUpdateId);
-        
-        // Same as above (~ comment line 19)
         update.Parameters.AddWithValue("m", mediaEdit.MediaType);
-        
         update.Parameters.AddWithValue("t", mediaEdit.Title ?? "");
         update.Parameters.AddWithValue("d", mediaEdit.Description ?? "");
         update.Parameters.AddWithValue("y", mediaEdit.ReleaseYear);
