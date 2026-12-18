@@ -49,10 +49,10 @@ public class MediaEntryUpdate(IServiceProvider services) : IApiEndpoint
 
         if (context.BodyParams.TryGetProperty("genres", out element))
         {
-            string[] genres = element
+            List<string> genres = element
                 .EnumerateArray()
                 .Select(e => e.ToString())
-                .ToArray()
+                .ToList()
             ;
 
             entry.Genres = genres;

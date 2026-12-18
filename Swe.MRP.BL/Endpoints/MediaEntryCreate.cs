@@ -20,10 +20,10 @@ public class MediaEntryCreate(IServiceProvider services) : IApiEndpoint
         int releaseYear = context.BodyParams.GetProperty("releaseYear").GetInt32();
         int ageRestriction = context.BodyParams.GetProperty("ageRestriction").GetInt32();
 
-        string[] genres = context.BodyParams.GetProperty("genres")
+        List<string> genres = context.BodyParams.GetProperty("genres")
             .EnumerateArray()
             .Select(e => e.ToString())
-            .ToArray()
+            .ToList()
         ;
 
         Enum.TryParse<MediaEntryType>(

@@ -6,9 +6,10 @@ namespace Swe.MRP.DL.Repository;
 
 public class NpgsqlMediaEntryRepository(Database database) : IMediaEntryRepository
 {
-    private static void LinkGenres(IEnumerable<string> genres, int mediaId, NpgsqlConnection connection, NpgsqlTransaction transaction)
+    private static void LinkGenres(List<string> genres, int mediaId, NpgsqlConnection connection, NpgsqlTransaction transaction)
     {
-        foreach (string genre in genres)
+        // Skip empty and duplicate genres
+        foreach (string genre in genres.Where(genre => !string.IsNullOrWhiteSpace(genre)).Distinct())
         {
             using NpgsqlCommand createGenre = new(@"
                 INSERT INTO genres (name) VALUES (@n)
@@ -56,16 +57,10 @@ public class NpgsqlMediaEntryRepository(Database database) : IMediaEntryReposito
             int mediaId = (int)create.ExecuteScalar()!;
             media.Id = mediaId;
 
-            // Deduplicate genres if needed
-            IEnumerable<string> genres = (media.Genres ?? [])
-                .Where(genre => !string.IsNullOrWhiteSpace(genre))
-                .Distinct()
-                .ToList();
-            
-            LinkGenres(genres, mediaId, connection, transaction);
+            LinkGenres(media.Genres, mediaId, connection, transaction);
 
             transaction.Commit();
-            Console.WriteLine($"Media {mediaId} erstellt mit {genres.Count()} Genres");
+            Console.WriteLine($"Media {mediaId} erstellt mit {media.Genres.Count} Genres");
             return mediaId;
         }
         catch (Exception ex)
@@ -114,7 +109,7 @@ public class NpgsqlMediaEntryRepository(Database database) : IMediaEntryReposito
         };
     }
 
-    private static string[] GetGenres(int mediaId, NpgsqlConnection connection)
+    private static List<string> GetGenres(int mediaId, NpgsqlConnection connection)
     {
         using NpgsqlCommand getGenres = new(@"
             SELECT g.name
@@ -129,7 +124,7 @@ public class NpgsqlMediaEntryRepository(Database database) : IMediaEntryReposito
         using NpgsqlDataReader reader = getGenres.ExecuteReader();
         while (reader.Read()) genres.Add(reader.GetString(0));
 
-        return genres.ToArray();
+        return genres;
     }
 
     public MediaEntry? GetById(int mediaId)
@@ -147,6 +142,8 @@ public class NpgsqlMediaEntryRepository(Database database) : IMediaEntryReposito
     public void Update(int toUpdateId, MediaEntry mediaEdit)
     {
         using NpgsqlConnection connection = database.DataSource.OpenConnection();
+        using NpgsqlTransaction transaction = connection.BeginTransaction();
+
         using NpgsqlCommand update = new(@"
             UPDATE media_entries
             SET media_type = @m,
@@ -155,7 +152,7 @@ public class NpgsqlMediaEntryRepository(Database database) : IMediaEntryReposito
                 release_year = @y,
                 age_restriction = @a
             WHERE media_entry_id = @id;
-        ", connection);
+        ", connection, transaction);
 
         update.Parameters.AddWithValue("id", toUpdateId);
         update.Parameters.AddWithValue("m", mediaEdit.MediaType);
@@ -165,6 +162,19 @@ public class NpgsqlMediaEntryRepository(Database database) : IMediaEntryReposito
         update.Parameters.AddWithValue("a", mediaEdit.AgeRestriction);
 
         int affected = update.ExecuteNonQuery();
-        Console.WriteLine($"{affected} rows beeinflusst");
+
+        // Replace all genre links with the new ones
+        using NpgsqlCommand unlinkGenres = new(@"
+            DELETE FROM media_genres
+            WHERE fk_media_entry_id = @id;
+        ", connection, transaction);
+
+        unlinkGenres.Parameters.AddWithValue("id", toUpdateId);
+        unlinkGenres.ExecuteNonQuery();
+
+        LinkGenres(mediaEdit.Genres, toUpdateId, connection, transaction);
+
+        transaction.Commit();
+        Console.WriteLine($"{affected} rows beeinflusst, {mediaEdit.Genres.Count} Genres verknüpft");
     }
 }
