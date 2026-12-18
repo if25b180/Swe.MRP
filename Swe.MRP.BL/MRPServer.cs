@@ -60,20 +60,12 @@ public class MRPServer(string httpUrl, ServiceProvider serviceProvider)
 
     private static JsonElement ParametersBody(HttpListenerRequest request)
     {
-        string body = "";
-        if (request.HasEntityBody)
-        {
-            using StreamReader reader = new(request.InputStream, request.ContentEncoding);
-            body = reader.ReadToEnd();
-        }
-
-        if (string.IsNullOrWhiteSpace(body))
+        if (!request.HasEntityBody)
             return JsonSerializer.SerializeToElement(new { });
 
         try
         {
-            using JsonDocument doc = JsonDocument.Parse(body);
-            return doc.RootElement.Clone(); // Clone, because doc is disposed at the end of the method
+            return JsonSerializer.Deserialize<JsonElement>(request.InputStream);
         }
         catch (JsonException)
         {
@@ -122,7 +114,6 @@ public class MRPServer(string httpUrl, ServiceProvider serviceProvider)
             if (EnvReader.GetBool("DEBUG_RESPONSE"))
                 Console.WriteLine(DebugResponse(url, body, response.Content));
         }
-        
 
         byte[] responseBuffer = Encoding.UTF8.GetBytes(response.Content);
         httpResponse.ContentLength64 = responseBuffer.Length;

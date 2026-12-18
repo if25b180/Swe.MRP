@@ -30,6 +30,12 @@ public class EndpointHandler
             return new Response(404, new { error = $"Endpoint {endpointPath} existiert nicht" });
 
         RequestContext context = new(urlParams, bodyParams);
+
+        string? authHeader = bodyParams.Headers["Authorization"]; 
+        string? token = null;
+        if (authHeader?.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) == true)
+            token = authHeader.Substring("Bearer ".Length).Trim();
+
         return endpoint?.Behaviour(context) ?? new Response(500);
     }
 
