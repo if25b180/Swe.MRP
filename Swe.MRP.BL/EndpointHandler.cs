@@ -29,7 +29,8 @@ public class EndpointHandler
         if (!_endpoints.TryGetValue(endpointPath, out IApiEndpoint? endpoint))
             return new Response(404, new { error = $"Endpoint {endpointPath} existiert nicht" });
 
-        return endpoint?.Behaviour(urlParams, bodyParams) ?? new Response(500);
+        RequestContext context = new(urlParams, bodyParams);
+        return endpoint?.Behaviour(context) ?? new Response(500);
     }
 
     // this function deserves a summary

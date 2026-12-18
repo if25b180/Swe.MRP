@@ -8,5 +8,6 @@ public interface IApiEndpoint
     int Version { get; }
     string EndpointName { get; }
     string EndpointMethod { get; }
-    Response Behaviour(JsonElement urlParams, JsonElement bodyParams);
+    bool RequiresAuth { get; }
+    Response Behaviour(RequestContext context);
 }

@@ -14,9 +14,9 @@ public class MediaEntryUpdate(IServiceProvider services) : IApiEndpoint
 
     public string EndpointMethod => "PUT";
 
-    public Response Behaviour(JsonElement urlParams, JsonElement bodyParams)
+    public Response Behaviour(RequestContext context)
     {
-        if (!urlParams.TryGetProperty("mediaId", out JsonElement idElement)
+        if (!context.UrlParams.TryGetProperty("mediaId", out JsonElement idElement)
             || !int.TryParse(idElement.GetString(), out int mediaId))
         {
             return new Response(400, new { error = "Ungültige mediaId" });
@@ -26,13 +26,13 @@ public class MediaEntryUpdate(IServiceProvider services) : IApiEndpoint
         if (entry == null) return new Response(404, new { error = $"Media Entry Id {mediaId} existiert nicht!" });
 
         // Maybe not all parameters have been set in the request
-        if (bodyParams.TryGetProperty("title", out JsonElement element))
+        if (context.BodyParams.TryGetProperty("title", out JsonElement element))
             entry.Title = element.GetString();
 
-        if (bodyParams.TryGetProperty("description", out element))
+        if (context.BodyParams.TryGetProperty("description", out element))
             entry.Description = element.GetString();
 
-        if (bodyParams.TryGetProperty("mediaType", out element))
+        if (context.BodyParams.TryGetProperty("mediaType", out element))
         {
             if (!Enum.TryParse<MediaEntryType>(element.GetString(), ignoreCase: true, out MediaEntryType parsedEnum))
                 return new Response(400, new { error = "Konnte mindestens einen Media Type nicht ermitteln. Breche ab." });
@@ -40,10 +40,10 @@ public class MediaEntryUpdate(IServiceProvider services) : IApiEndpoint
             entry.MediaType = parsedEnum;
         }
 
-        if (bodyParams.TryGetProperty("releaseYear", out element))
+        if (context.BodyParams.TryGetProperty("releaseYear", out element))
             entry.ReleaseYear = element.GetInt32();
 
-        if (bodyParams.TryGetProperty("genres", out element))
+        if (context.BodyParams.TryGetProperty("genres", out element))
         {
             string[] genres = element
                 .EnumerateArray()

@@ -13,12 +13,13 @@ public class Login(IServiceProvider services) : IApiEndpoint
     public string EndpointName => "/users/login";
 
     public string EndpointMethod => "POST";
+    public bool RequiresAuth => false;
 
-    public Response Behaviour(JsonElement get, JsonElement post)
+    public Response Behaviour(RequestContext context)
     {
-        if (post.ValueKind != JsonValueKind.Object
-            || !post.TryGetProperty("username", out JsonElement usernameElement)
-            || !post.TryGetProperty("password", out JsonElement passwordElement))
+        if (context.BodyParams.ValueKind != JsonValueKind.Object
+            || !context.BodyParams.TryGetProperty("username", out JsonElement usernameElement)
+            || !context.BodyParams.TryGetProperty("password", out JsonElement passwordElement))
         {
             return new Response(400, new { error = "Benutzername und Passwort müssen angegeben werden" });
         }

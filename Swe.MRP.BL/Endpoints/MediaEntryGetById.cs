@@ -9,14 +9,13 @@ namespace Swe.MRP.BL.Endpoints;
 public class MediaEntryGetById(IServiceProvider services) : IApiEndpoint
 {
     public int Version => 1;
-
     public string EndpointName => "/media/{mediaId}";
-
     public string EndpointMethod => "GET";
+    public bool RequiresAuth => true;
 
-    public Response Behaviour(JsonElement urlParams, JsonElement bodyParams)
+    public Response Behaviour(RequestContext context)
     {
-        if (!urlParams.TryGetProperty("mediaId", out JsonElement idElement)
+        if (!context.UrlParams.TryGetProperty("mediaId", out JsonElement idElement)
             || !int.TryParse(idElement.GetString(), out int mediaId))
         {
             return new Response(400, new { error = "Ungültige mediaId" });

@@ -12,15 +12,16 @@ public class Register(IServiceProvider services) : IApiEndpoint
     public string EndpointName => "/users/register";
 
     public string EndpointMethod => "POST";
+    public bool RequiresAuth => false;
 
-    public Response Behaviour(JsonElement urlParams, JsonElement post)
+    public Response Behaviour(RequestContext context)
     {
         string? username = null, password = null;
-        if (post.ValueKind == JsonValueKind.Object)
+        if (context.BodyParams.ValueKind == JsonValueKind.Object)
         {
-            if (post.TryGetProperty("username", out JsonElement usernameElement))
+            if (context.BodyParams.TryGetProperty("username", out JsonElement usernameElement))
                 username = usernameElement.GetString();
-            if (post.TryGetProperty("password", out JsonElement passwordElement))
+            if (context.BodyParams.TryGetProperty("password", out JsonElement passwordElement))
                 password = passwordElement.GetString();
         }
 

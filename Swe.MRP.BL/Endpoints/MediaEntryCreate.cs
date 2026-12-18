@@ -9,27 +9,25 @@ namespace Swe.MRP.BL.Endpoints;
 public class MediaEntryCreate(IServiceProvider services) : IApiEndpoint
 {
     public int Version => 1;
-
     public string EndpointName => "/media";
-
-
     public string EndpointMethod => "POST";
+    public bool RequiresAuth => true;
 
-    public Response Behaviour(JsonElement urlParams, JsonElement post)
+    public Response Behaviour(RequestContext context)
     {
-        string title = post.GetProperty("title").ToString();
-        string description = post.GetProperty("description").ToString();
-        int releaseYear = post.GetProperty("releaseYear").GetInt32();
-        int ageRestriction = post.GetProperty("ageRestriction").GetInt32();
+        string title = context.BodyParams.GetProperty("title").ToString();
+        string description = context.BodyParams.GetProperty("description").ToString();
+        int releaseYear = context.BodyParams.GetProperty("releaseYear").GetInt32();
+        int ageRestriction = context.BodyParams.GetProperty("ageRestriction").GetInt32();
 
-        string[] genres = post.GetProperty("genres")
+        string[] genres = context.BodyParams.GetProperty("genres")
             .EnumerateArray()
             .Select(e => e.ToString())
             .ToArray()
         ;
 
         Enum.TryParse<MediaEntryType>(
-            post.GetProperty("mediaType").GetString(),
+            context.BodyParams.GetProperty("mediaType").GetString(),
             ignoreCase: true,
             out MediaEntryType type
         );
