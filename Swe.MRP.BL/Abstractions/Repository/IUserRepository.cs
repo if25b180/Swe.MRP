@@ -6,5 +6,6 @@ public interface IUserRepository
 {
     void Register(User user);
     string? Login(User user);
+    User? GetByName(string name);
     void Remove(int id);
 }

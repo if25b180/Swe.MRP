@@ -432,3 +432,4 @@ FodyWeavers.xsd
 
 # VS Code C# Dev Tools - Auto-generated runners
 .vscodecsdt/Runners/
+spec/MRP Full API Collection (COMPLETE + FIXED)/opencollection.yml

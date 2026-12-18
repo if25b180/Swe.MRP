@@ -1,15 +1,19 @@
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Swe.MRP.BL.Abstractions.Api;
+using Swe.MRP.BL.Abstractions.Repository;
 
 namespace Swe.MRP.BL;
 
 public class EndpointHandler
 {
     private Dictionary<string, IApiEndpoint> _endpoints { get; } = [];
+    private readonly IServiceProvider _services;
 
     public EndpointHandler(IServiceProvider provider)
     {   
+        _services = provider;
+
         foreach (IApiEndpoint endpoint in provider.GetServices<IApiEndpoint>())
         {
             // We omit version for now, since the provided spec files do not expect it
@@ -31,9 +35,25 @@ public class EndpointHandler
 
         RequestContext context = new(urlParams, bodyParams);
 
-        string? token = null;
+        string token = "";
         if (authHeader?.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) == true)
             token = authHeader.Substring("Bearer ".Length).Trim();
+
+        if (endpoint.RequiresAuth)
+        {
+            string? loggednInUsername = Authentication.UserFromToken(token);
+            if (loggednInUsername == null)
+            {
+                return new Response(401, new { error = "Der Token ist nicht gültig!" });
+            }
+
+            IUserRepository userRepo = _services.GetRequiredService<IUserRepository>();
+            context.AuthenticatedUser = userRepo.GetByName(loggednInUsername);
+            if (context.AuthenticatedUser == null)
+            {
+                return new Response(401, new { error = "Der Benutzer existiert nicht!" });
+            }
+        }
 
         return endpoint?.Behaviour(context) ?? new Response(500);
     }

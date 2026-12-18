@@ -49,4 +49,26 @@ public class NpgsqlUserRepository(Database database) : IUserRepository
     {
         throw new NotImplementedException();
     }
+
+    // Returns user or null (if no user with this username exists)
+    public User? GetByName(string name)
+    {
+        using NpgsqlConnection connection = database.DataSource.OpenConnection();
+
+        using NpgsqlCommand getByName = new(@"
+            SELECT user_id, username, password FROM users WHERE username = @u
+        ", connection);
+
+        getByName.Parameters.AddWithValue("u", name);
+
+        using NpgsqlDataReader reader = getByName.ExecuteReader();
+        if (!reader.Read()) return null; // No user with this username exists
+
+        return new User
+        {
+            Id = reader.GetInt32(reader.GetOrdinal("user_id")),
+            Name = reader["username"]?.ToString() ?? "",
+            Password = reader["password"]?.ToString() ?? ""
+        };
+    }
 }

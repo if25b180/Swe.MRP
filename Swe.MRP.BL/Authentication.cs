@@ -29,7 +29,7 @@ public static class Authentication
         return token;
     }
 
-    public static string? ValidateToken(string token)
+    public static string? UserFromToken(string token)
     {
         TokenValidationResult result = new JsonWebTokenHandler().ValidateTokenAsync(token, new TokenValidationParameters
         {
