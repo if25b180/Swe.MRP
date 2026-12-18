@@ -25,6 +25,9 @@ public class MediaEntryUpdate(IServiceProvider services) : IApiEndpoint
 
         MediaEntry? entry = services.GetRequiredService<IMediaEntryRepository>().GetById(mediaId);
         if (entry == null) return new Response(404, new { error = $"Media Entry Id {mediaId} existiert nicht!" });
+        if (context.AuthenticatedUser!.Id != entry.OwnerId)
+            return new Response(403, new { error = "Du hast keine Berechtigung diesen Media Entry zu bearbeiten!" });
+
 
         // Maybe not all parameters have been set in the request
         if (context.BodyParams.TryGetProperty("title", out JsonElement element))

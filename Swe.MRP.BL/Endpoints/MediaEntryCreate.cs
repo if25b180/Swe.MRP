@@ -39,7 +39,8 @@ public class MediaEntryCreate(IServiceProvider services) : IApiEndpoint
             Description = description,
             ReleaseYear = releaseYear,
             AgeRestriction = ageRestriction,
-            Genres = genres
+            Genres = genres,
+            OwnerId = context.AuthenticatedUser!.Id,
         };
 
         IMediaEntryRepository mediaRepo = services.GetRequiredService<IMediaEntryRepository>();

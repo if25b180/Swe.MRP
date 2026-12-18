@@ -92,7 +92,7 @@ public class NpgsqlMediaEntryRepository(Database database) : IMediaEntryReposito
     private static MediaEntry? GetEntryRow(int mediaId, NpgsqlConnection connection)
     {
         using NpgsqlCommand get = new(@"
-            SELECT media_entry_id, media_type::text, title, description, release_year, age_restriction
+            SELECT media_entry_id, media_type::text, title, description, release_year, age_restriction, fk_owner_id
             FROM media_entries
             WHERE media_entry_id = @id;
         ", connection);
@@ -108,7 +108,8 @@ public class NpgsqlMediaEntryRepository(Database database) : IMediaEntryReposito
             Title = reader.GetString(2),
             Description = reader.IsDBNull(3) ? "" : reader.GetString(3),
             ReleaseYear = reader.GetInt32(4),
-            AgeRestriction = reader.GetInt32(5)
+            AgeRestriction = reader.GetInt32(5),
+            OwnerId = reader.GetInt32(6)
         };
     }
 
